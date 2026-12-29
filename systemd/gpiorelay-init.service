@@ -1,0 +1,20 @@
+# Switches every relay off at boot by configuring the relay GPIO pins as
+# outputs. Without this the pins float as inputs until the first command,
+# which can leave relays in an undefined state after a reboot.
+#
+#   sudo cp systemd/gpiorelay-init.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now gpiorelay-init.service
+
+[Unit]
+Description=Initialise relay GPIO pins (all relays off)
+After=local-fs.target
+ConditionPathExists=/usr/local/bin/gpiorelay.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gpiorelay.sh --quiet init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
